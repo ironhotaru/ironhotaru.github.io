@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Iron Hotaru — 夜にひかる、ちいさな芽">
+<title>Iron Hotaru</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="main.js"></script>
+<style>
+@font-face{font-family:"IH Latin";src:url("fonts/cormorant-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"IH Latin";src:url("fonts/cormorant-500-italic.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"IH Mincho";src:url("fonts/shippori-500.woff2") format("woff2");font-weight:500;font-display:swap}
+:root{--ink:#f4efe1;--soft:#d6d0c0;--gold:#d9bd7a;--intro:1.9s}
+html.seen{--intro:0s}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#0c1834;color:var(--ink);font-family:"IH Latin","IH Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offset:5px}
+.ja{font-family:"IH Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+
+/* 背景と動き（前と同じ） */
+.bg{position:fixed;inset:-3%;z-index:0;background:url("img/lake_pc.webp") center/cover no-repeat;animation:breathe 50s ease-in-out infinite alternate}
+@media (max-aspect-ratio:4/5){.bg{background-image:url("img/lake_phone.webp");background-position:70% center}}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.06) translate(-1%,-.5%)}}
+.veil{position:fixed;inset:0;z-index:0;background:linear-gradient(90deg,rgba(6,12,32,.55) 0%,rgba(6,12,32,.2) 40%,rgba(6,12,32,0) 62%)}
+@media (max-aspect-ratio:4/5){.veil{background:linear-gradient(180deg,rgba(6,12,32,.1),rgba(6,12,32,.45) 55%,rgba(6,12,32,.65))}}
+.fx{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.tw{position:absolute;left:var(--x);top:var(--y);width:2px;height:2px;border-radius:50%;background:#fffef6;box-shadow:0 0 6px 1px rgba(255,254,240,.8);animation:twinkle var(--d,4s) ease-in-out var(--w,0s) infinite}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.3)}}
+.ff{position:absolute;left:var(--x);top:var(--y);width:var(--s,6px);height:var(--s,6px);border-radius:50%;background:radial-gradient(circle,#fffbe0 0 30%,#f6e08a 45%,rgba(246,224,138,0) 72%);box-shadow:0 0 10px 3px rgba(246,224,138,.35);opacity:0;animation:float var(--d,14s) ease-in-out var(--w,0s) infinite,blink var(--b,3.6s) ease-in-out var(--w,0s) infinite}
+@keyframes float{0%,100%{transform:translate(0,0)}25%{transform:translate(calc(var(--dx)*.4),-18px)}50%{transform:translate(var(--dx),-34px)}75%{transform:translate(calc(var(--dx)*.6),-14px)}}
+@keyframes blink{0%,100%{opacity:0}30%,60%{opacity:.95}80%{opacity:.4}}
+.star{position:absolute;top:10%;left:30%;width:160px;height:1.5px;background:linear-gradient(90deg,rgba(255,255,255,0),#fffef4);opacity:0;transform:rotate(16deg);animation:shoot 17s ease-in 5s infinite}
+@keyframes shoot{0%,90%{opacity:0;transform:rotate(16deg) translateX(0)}92%{opacity:1}97%{opacity:0;transform:rotate(16deg) translateX(360px)}100%{opacity:0}}
+
+/* ロード画面（前と同じ） */
+.loader{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 46%,#13254d,#081127 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;animation:curtain .8s ease 1.8s forwards}
+html.seen .loader{display:none}
+@keyframes curtain{to{opacity:0;visibility:hidden}}
+.gather{position:relative;width:120px;height:120px}
+.gl{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff6cf;box-shadow:0 0 12px 4px rgba(246,224,138,.55);animation:gather 1.1s cubic-bezier(.3,.6,.2,1) both}
+@keyframes gather{from{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.6)}35%{opacity:1}to{opacity:0;transform:translate(0,0) scale(1)}}
+.core{position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle,#fffbe6 0 14%,#f3dc8a 32%,rgba(243,220,138,0) 70%);opacity:0;animation:bloom 1s ease .85s forwards}
+@keyframes bloom{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.lname{margin:0;font-size:30px;letter-spacing:.18em;opacity:0;animation:rise 1s ease 1s forwards}
+
+/* 本体：名前・一文・ボタン・アイコン・小さな文字リンクだけ */
+main{position:relative;z-index:2;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:0 0 0 clamp(28px,11vw,190px);text-shadow:0 1px 14px rgba(4,10,28,.6)}
+.in{opacity:0;animation:rise 1.6s cubic-bezier(.2,.7,.2,1) calc(var(--t,0s) + var(--intro)) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.brand{margin:0;font-size:clamp(52px,min(8vw,13vh),104px);line-height:1;font-weight:500;letter-spacing:.01em}
+.lead{margin:clamp(10px,2vh,18px) 0 0;font-size:clamp(14px,2.3vh,17px);letter-spacing:.14em;color:var(--soft)}
+.cta{margin-top:clamp(26px,6vh,52px);align-self:flex-start;display:inline-flex;align-items:center;gap:18px;padding:clamp(12px,2vh,16px) 28px;border:1px solid rgba(217,189,122,.8);font-family:"IH Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(16px,2.6vh,19px);letter-spacing:.22em;color:#f8eccb;background:rgba(10,20,46,.3);transition:background .4s,letter-spacing .4s;animation:rise 1.6s cubic-bezier(.2,.7,.2,1) calc(var(--t,0s) + var(--intro)) forwards,glow 5s ease-in-out calc(3.4s + var(--intro)) infinite}
+.cta:hover{background:rgba(217,189,122,.16);letter-spacing:.26em}
+@keyframes glow{0%,100%{box-shadow:0 0 16px rgba(239,217,162,.12)}50%{box-shadow:0 0 34px rgba(239,217,162,.38)}}
+.icons{display:flex;gap:14px;margin-top:clamp(24px,5vh,44px)}
+.icons a{width:48px;height:48px;border-radius:50%;border:1px solid rgba(244,239,225,.4);display:flex;align-items:center;justify-content:center;color:var(--ink);background:rgba(8,16,38,.25);transition:border-color .3s,color .3s,background .3s}
+.icons a:hover{border-color:var(--gold);color:#efd9a2;background:rgba(217,189,122,.1)}
+.links{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:clamp(18px,3.2vh,28px);font-size:14px;letter-spacing:.1em}
+.links a,.links button{padding-bottom:4px;border-bottom:1px solid rgba(244,239,225,.35);transition:border-color .3s,color .3s}
+.links a:hover,.links button:hover{border-bottom-color:var(--gold);color:#efd9a2}
+.links button{background:none;border-top:0;border-left:0;border-right:0;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;padding:0 0 4px;text-shadow:inherit}
+.product-unavailable{opacity:.45;cursor:default;padding-bottom:4px;border-bottom:1px solid transparent}
+.release-note{flex-basis:100%;margin:0;font-size:12px;letter-spacing:.06em}
+.release-month{margin:22px 0 8px;font-size:18px}
+.release-note,.release-month{font-family:"Yu Mincho","Hiragino Mincho ProN",serif}
+.links .mail{font-family:"IH Latin",serif;font-style:italic;font-size:16px;letter-spacing:.04em}
+.credit{position:fixed;z-index:2;right:14px;bottom:10px;margin:0;font-family:"IH Mincho","Hiragino Mincho ProN",serif;font-size:11px;color:rgba(232,236,248,.7)}
+
+/* 版の歴史：羊皮紙がひらく（前と同じ） */
+dialog{border:none;outline:none;padding:0;background:transparent;width:min(520px,94vw);max-height:92svh;overflow:visible;color:#3a2c18}
+dialog::backdrop{background:rgba(5,10,26,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{position:relative;background:url("img/paper_tall.webp") center/100% 100% no-repeat;padding:70px 64px 62px;max-height:92svh;overflow-y:auto;filter:drop-shadow(0 24px 50px rgba(0,0,0,.5));scrollbar-width:none;text-shadow:none}
+dialog[open] .sheet{animation:unfold .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes unfold{from{opacity:0;transform:translateY(18px) scale(.95) rotate(-.6deg)}to{opacity:1;transform:none}}
+.close{position:absolute;top:46px;right:52px;width:44px;height:44px;border:none;border-radius:50%;background:transparent;color:#6b5434;font-size:26px;line-height:1;cursor:pointer;font-family:inherit}
+.close:hover{background:rgba(122,92,46,.12)}
+.v-eyebrow{margin:0;text-align:center;font-style:italic;font-size:14px;letter-spacing:.3em;color:#8a6424;text-transform:uppercase}
+.v-title{margin:6px 0 0;text-align:center;font-size:30px;font-weight:500;letter-spacing:.04em;color:#2f2414}
+.v-sub{margin:6px 0 0;text-align:center;font-size:13px;letter-spacing:.12em;color:#6b5434}
+.v-orn{display:flex;align-items:center;gap:10px;margin:18px 0 10px;color:#b0873a}
+.v-orn::before,.v-orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(176,135,58,0),#b0873a,rgba(176,135,58,0))}
+.timeline{list-style:none;margin:0;padding:0 0 0 22px;border-left:1px solid rgba(176,135,58,.55)}
+.timeline li{position:relative;padding:12px 0 14px 14px}
+.timeline li::before{content:"";position:absolute;left:-27px;top:20px;width:9px;height:9px;border-radius:50%;background:#e7c873;box-shadow:0 0 8px rgba(231,200,115,.9)}
+.timeline li.next::before{background:transparent;border:1px solid #b0873a;box-shadow:none}
+.ver{font-style:italic;font-size:26px;color:#2f2414;margin-right:10px}
+.date{font-size:13px;letter-spacing:.1em;color:#8a6424}
+.note{margin:4px 0 0;font-size:14px;line-height:1.8;color:#4a3820}
+.next .ver,.next .note{opacity:.6}
+.v-cta{margin:22px auto 0;display:flex;align-items:center;justify-content:center;gap:16px;padding:15px 20px;border-radius:6px;background:#14284d;color:#fff3cf;font-size:17px;letter-spacing:.18em;box-shadow:0 0 0 1px #c9a24c inset,0 0 22px rgba(246,224,138,.3)}
+.v-cta:hover{background:#1b3563}
+
+@media (max-width:760px){
+main{padding:0 28px;justify-content:flex-end;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.brand{font-size:clamp(44px,13vw,58px)}
+.cta{align-self:stretch;justify-content:center}
+.icons{gap:12px}
+.links{gap:10px 20px;font-size:13px}
+.credit{left:0;right:0;text-align:center;padding:0 12px}
+.sheet{padding:58px 40px 52px}.close{top:34px;right:30px}.v-title{font-size:26px}
+}
+
+/* 言葉の切り替え */
+.lang{position:fixed;z-index:3;top:16px;right:16px;display:flex;gap:4px}
+.lang button{min-height:36px;padding:6px 12px;border:1px solid transparent;border-radius:18px;background:none;color:rgba(239,232,214,.75);font:inherit;font-size:13px;letter-spacing:.06em;cursor:pointer;text-shadow:0 1px 8px rgba(4,10,28,.6)}
+.lang button:hover{color:#efd9a2}
+.lang button[aria-pressed=true]{color:#efd9a2;border-color:rgba(217,189,122,.55);background:rgba(8,16,38,.35)}
+.jaonly{margin:12px 0 0;font-size:13px;letter-spacing:.04em;color:var(--soft)}
+html[lang=zh-CN] body,html[lang=zh-CN] .ja,html[lang=zh-CN] .cta,html[lang=zh-CN] .credit{font-family:"IH Latin","Noto Serif SC","Songti SC","STSong","SimSun",serif}
+html[lang=en] .lead,html[lang=en] .links{font-family:"IH Latin",serif;letter-spacing:.06em}
+html[lang=en] .lead{font-style:italic;font-size:clamp(16px,2.6vh,19px)}
+html[lang=en] .cta{font-family:"IH Latin",serif;letter-spacing:.12em}
+/* 各種規約のポップアップ */
+.plist{list-style:none;margin:6px 0 0;padding:0}
+.plist li{border-bottom:1px dashed rgba(140,104,48,.4)}
+.plist a,.plist .off>span{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 4px;font-size:17px;letter-spacing:.1em;color:#2f2414}
+.plist a:hover{color:#7a4f12}
+.plist .arr{color:#a5792f}
+.plist .off{opacity:.55}
+.plist small{font-size:12px;color:#8a6424;letter-spacing:.08em}
+.pnote{margin:14px 0 0;text-align:center;font-size:13px;color:#6b5434}
+html[lang=en] .v-eyebrow.dup{display:none}
+.sheet:has(.pnote:not([hidden])){padding-bottom:92px}
+@media (max-width:760px){.lang{top:10px;right:10px}.lang button{padding:6px 9px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){.bg,.tw,.ff,.star,.cta,.in,.loader{animation:none}.loader{display:none}.in,.cta{opacity:1}.ff{opacity:.8}.star{display:none}:root{--intro:0s}dialog[open] .sheet{animation:none}}
+@media(max-width:400px){.cta{letter-spacing:.12em;gap:12px;padding-left:18px;padding-right:18px}.cta span{white-space:nowrap}}
+</style>
+</head>
+<body>
+<div class="loader" aria-hidden="true">
+<div class="gather"><span class="gl" style="--sx:-90px;--sy:-40px"></span><span class="gl" style="--sx:80px;--sy:-70px;animation-delay:.08s"></span><span class="gl" style="--sx:100px;--sy:50px;animation-delay:.16s"></span><span class="gl" style="--sx:-70px;--sy:80px;animation-delay:.12s"></span><span class="gl" style="--sx:10px;--sy:-110px;animation-delay:.2s"></span><span class="gl" style="--sx:-110px;--sy:20px;animation-delay:.05s"></span><span class="core"></span></div>
+<p class="lname">Iron Hotaru</p>
+</div>
+<div class="bg" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
+<div class="fx" aria-hidden="true">
+<span class="tw" style="--x:8%;--y:9%;--d:3.2s"></span><span class="tw" style="--x:21%;--y:15%;--d:4.6s;--w:1s"></span><span class="tw" style="--x:34%;--y:6%;--d:3.8s;--w:2s"></span><span class="tw" style="--x:46%;--y:20%;--d:5.2s;--w:.5s"></span><span class="tw" style="--x:55%;--y:8%;--d:4s;--w:1.5s"></span><span class="tw" style="--x:84%;--y:12%;--d:3.6s;--w:2.5s"></span><span class="tw" style="--x:93%;--y:28%;--d:4.8s;--w:.8s"></span><span class="tw" style="--x:40%;--y:33%;--d:5.6s;--w:3s"></span><span class="tw" style="--x:14%;--y:30%;--d:4.2s;--w:1.8s"></span><span class="tw" style="--x:62%;--y:26%;--d:3.4s;--w:2.2s"></span>
+<span class="ff" style="--x:6%;--y:74%;--dx:24px;--d:15s"></span><span class="ff" style="--x:14%;--y:86%;--dx:-18px;--d:12s;--w:2s;--s:5px"></span><span class="ff" style="--x:22%;--y:68%;--dx:30px;--d:17s;--w:5s"></span><span class="ff" style="--x:31%;--y:90%;--dx:-22px;--d:13s;--w:1s;--s:7px"></span><span class="ff" style="--x:47%;--y:80%;--dx:16px;--d:16s;--w:7s;--s:5px"></span><span class="ff" style="--x:56%;--y:88%;--dx:-26px;--d:14s;--w:3s"></span><span class="ff" style="--x:63%;--y:72%;--dx:20px;--d:18s;--w:9s;--s:4px"></span><span class="ff" style="--x:70%;--y:84%;--dx:-14px;--d:12s;--w:4s;--s:6px"></span><span class="ff" style="--x:77%;--y:66%;--dx:28px;--d:15s;--w:6s;--s:5px"></span><span class="ff" style="--x:83%;--y:78%;--dx:-20px;--d:16s;--w:.5s"></span><span class="ff" style="--x:90%;--y:70%;--dx:18px;--d:13s;--w:8s;--s:4px"></span><span class="ff" style="--x:95%;--y:86%;--dx:-24px;--d:17s;--w:2.5s;--s:7px"></span>
+<span class="star"></span>
+</div>
+
+<main>
+<h1 class="brand in" style="--t:.2s">Iron Hotaru</h1>
+<p class="lead ja in" style="--t:.5s" data-i18n="lead">夜にひかる、ちいさな芽</p>
+
+<a class="cta in" style="--t:.9s" href="#versions" data-open="versions" aria-haspopup="dialog"><span data-i18n="cta">精霊さんのいる国へ</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></a>
+<p class="jaonly in" style="--t:1s" data-i18n="jaonly" hidden></p>
+
+<div class="icons in" style="--t:1.2s">
+<a href="https://www.youtube.com/@IronHotaru" aria-label="YouTube（毎週の制作動画）" data-i18n-label="yt" title="YouTube"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"></rect><path d="M10.5 9.5l4 2.5-4 2.5z"></path></svg></a>
+<a href="https://x.com/IronHotaru" aria-label="X（アリスの日記）" title="X ── アリスの日記" data-i18n-label="x"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 4l14 16M19 4L5 20"></path></svg></a>
+<a href="https://note.com/ironhotaru" aria-label="note（記事）" data-i18n-label="note" title="note"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="5" y="3.5" width="14" height="17" rx="2"></rect><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"></path></svg></a>
+<a href="https://zenn.dev/ironhotaru" aria-label="Zenn（技術記事）" data-i18n-label="zenn" title="Zenn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6.5h10L7 17.5h10"></path></svg></a>
+<a href="https://github.com/irong7-ai" aria-label="GitHub（重み・データ・コード）" data-i18n-label="gh" title="GitHub"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8L4.5 12l4 4M15.5 8l4 4-4 4"></path></svg></a>
+</div>
+
+<nav class="links ja in" style="--t:1.4s" aria-label="案内">
+<span class="product-unavailable" aria-disabled="true" tabindex="-1" data-i18n="n_product">製品</span>
+<a href="news/" data-i18n="n_news">おしらせ</a>
+<a href="diary/" data-i18n="n_diary">アリスの日記</a>
+<a href="terms/" data-open="policies" aria-haspopup="dialog" data-i18n="n_policies">各種規約</a>
+<a href="contact/" data-i18n="n_contact">お問い合わせ</a>
+<p class="release-note" data-i18n="release_month">12月中に公開</p>
+</nav>
+</main>
+<p class="credit" data-i18n="credit">背景画像はAIで生成しました。フォント：Cormorant Garamond、しっぽり明朝（SIL Open Font License）</p>
+
+<div class="lang in" style="--t:.2s" role="group" aria-label="Language"><button type="button" data-lang="ja" lang="ja">日本語</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="zh" lang="zh-CN">中文</button></div>
+
+<dialog id="versions" aria-labelledby="v-title">
+<div class="sheet">
+<button class="close" type="button" aria-label="閉じる" data-i18n-label="close">×</button>
+<p class="v-eyebrow">Product</p>
+<h2 class="v-title" id="v-title" data-i18n="v_title">IronG7シリーズ</h2>
+<p class="v-sub ja release-month" data-i18n="release_month">12月中に公開</p>
+</div>
+</dialog>
+
+<dialog id="policies" aria-labelledby="p-title">
+<div class="sheet">
+<button class="close" type="button" aria-label="閉じる" data-i18n-label="close">×</button>
+<p class="v-eyebrow dup">Policies</p>
+<h2 class="v-title" id="p-title" data-i18n="p_title">各種規約</h2>
+<p class="v-sub ja" data-i18n="p_sub">安心して使っていただくための決まりごと</p>
+<div class="v-orn" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8 12 6 7.2 7.2 6 12 4.8 7.2 0 6 4.8 4.8z" fill="currentColor"></path></svg></div>
+<ul class="plist ja">
+<li><a href="terms/"><span data-i18n="p_terms">利用規約</span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="safety/"><span data-i18n="p_safety">安全に使うための約束</span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="privacy/"><span data-i18n="p_privacy">プライバシー</span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="guidelines/"><span data-i18n="p_guide">二次創作ガイドライン</span><span class="arr" aria-hidden="true">→</span></a></li>
+</ul>
+<p class="pnote" data-i18n="p_note" hidden></p>
+</div>
+</dialog>
+</body>
+</html>
